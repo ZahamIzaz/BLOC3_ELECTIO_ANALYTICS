@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+.env.*
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Raw datasets - too large for GitHub
+data/raw/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
