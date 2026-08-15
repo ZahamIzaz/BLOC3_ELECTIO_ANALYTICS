@@ -8,10 +8,14 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 
+import matplotlib.pyplot as plt
+
 from sklearn.metrics import (
     accuracy_score,
     recall_score,
     f1_score,
+    confusion_matrix,
+    ConfusionMatrixDisplay,
 )
 
 
@@ -307,6 +311,88 @@ for nom, modele, features in experiences:
         nom,
         prediction,
     )
+
+    # ========================================================
+    # MATRICE DE CONFUSION DU MODELE SUPERVISE RETENU
+    # ========================================================
+
+    if nom == "logistique_historique_H":
+
+        # On conserve également DROITE si le modèle la prédit,
+        # même si aucune commune n'a DROITE comme vraie cible en 2022.
+        ordre_classes = [
+            "GAUCHE_ECOLOGISTE",
+            "CENTRE",
+            "DROITE",
+            "EXTREME_DROITE",
+            "AUTRES",
+        ]
+
+        classes_presentes = set(y_test.unique()) | set(prediction)
+
+        labels = [
+            classe
+            for classe in ordre_classes
+            if classe in classes_presentes
+        ]
+
+        cm = confusion_matrix(
+            y_test,
+            prediction,
+            labels=labels,
+        )
+
+        fig, ax = plt.subplots(
+            figsize=(9, 7)
+        )
+
+        display = ConfusionMatrixDisplay(
+            confusion_matrix=cm,
+            display_labels=labels,
+        )
+
+        display.plot(
+            ax=ax,
+            values_format="d",
+        )
+
+        ax.set_title(
+            "Matrice de confusion - Logistique historique H\n"
+            "Test temporel : élection présidentielle 2022"
+        )
+
+        ax.set_xlabel(
+            "Famille prédite"
+        )
+
+        ax.set_ylabel(
+            "Famille réelle"
+        )
+
+        plt.xticks(
+            rotation=30,
+            ha="right",
+        )
+
+        plt.tight_layout()
+
+        output_path = (
+            OUTPUT_DIR
+            / "confusion_logistique_historique_H.png"
+        )
+
+        plt.savefig(
+            output_path,
+            dpi=200,
+            bbox_inches="tight",
+        )
+
+        plt.close()
+
+        print(
+            "\nMatrice créée :",
+            output_path,
+        )
 
 
 # ============================================================
