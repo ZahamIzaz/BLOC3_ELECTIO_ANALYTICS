@@ -1,588 +1,303 @@
-\# Cadrage du POC Electio-Analytics
+Cadrage du POC Electio-Analytics
 
+1. Contexte
 
+Electio-Analytics est une start-up spécialisée dans le conseil stratégique appliqué aux campagnes électorales.
+Le besoin métier consiste à évaluer la faisabilité d’une solution capable d’exploiter des données publiques territoriales afin d’analyser les tendances électorales et de produire des scénarios prospectifs à moyen terme.
 
-\## 1. Contexte
+Le présent projet constitue une preuve de concept (POC). Il ne vise pas à prédire une élection avec certitude, mais à démontrer la faisabilité d’une chaîne décisionnelle complète, traçable et reproductible, depuis les sources de données jusqu’à la restitution BI et aux modèles de Machine Learning.
 
+2. Objectifs du POC
 
+Le POC doit permettre de :
 
-Electio-Analytics est une start-up spécialisée dans le conseil stratégique
+collecter des données électorales et socio-économiques publiques ;
 
-pour les campagnes électorales.
+nettoyer, normaliser et harmoniser les données collectées ;
 
+automatiser les traitements d’extraction, de transformation et de chargement ;
 
+stocker les données dans une base structurée et un entrepôt décisionnel ;
 
-L'objectif du POC est d'évaluer la faisabilité d'une solution permettant
+analyser les relations entre les indicateurs territoriaux et les résultats électoraux ;
 
-d'analyser et de prévoir des tendances électorales à partir de données
+construire et comparer plusieurs modèles supervisés ;
 
-publiques territoriales.
+comparer les modèles à des baselines simples ;
 
+produire des scénarios prospectifs à N+1, N+2 et N+3 ;
 
+restituer les résultats dans des visualisations accessibles à un public non technique ;
 
-\## 2. Objectifs du POC
+documenter les choix, limites, règles de qualité et hypothèses du POC.
 
+3. Périmètre géographique
 
+3.1 Zone retenue
 
-Le projet doit permettre de :
+Le territoire retenu est le département de la Gironde (33).
 
+La commune constitue la granularité analytique principale du projet.
 
+3.2 Justification
 
-\- collecter des données électorales et socio-économiques publiques ;
+La Gironde a été retenue pour les raisons suivantes :
 
-\- automatiser leur extraction, nettoyage et transformation ;
+disponibilité de résultats électoraux historiques à l’échelle communale ;
 
-\- centraliser les données dans un entrepôt décisionnel ;
+disponibilité de nombreuses données socio-économiques publiques ;
 
-\- identifier les indicateurs associés aux résultats électoraux ;
+diversité territoriale importante entre zones urbaines, périurbaines, rurales et littorales ;
 
-\- entraîner et comparer plusieurs modèles supervisés ;
+volumétrie suffisante pour tester une approche de Machine Learning tout en restant exploitable dans le cadre d’un POC ;
 
-\- produire des scénarios prospectifs à N+1, N+2 et N+3 ;
+possibilité de produire une restitution cartographique détaillée à l’échelle communale.
 
-\- restituer les résultats dans Power BI.
+3.3 Périmètre géographique stable
 
+Les évolutions administratives des communes sont prises en compte afin de conserver un périmètre comparable dans le temps.
 
+Le périmètre analytique stable retenu comprend 533 communes.
 
-\## 3. Périmètre géographique
+Les codes INSEE 33008 et 33409 sont exclus du périmètre stable en raison d’évolutions administratives empêchant une comparaison temporelle homogène sur toute la période étudiée.
 
+4. Périmètre électoral et temporel
 
+Le scrutin retenu est :
 
-Le périmètre retenu est le département de la Gironde (33).
+élection présidentielle ;
 
+premier tour.
 
+Les élections exploitées sont :
 
-Granularité analytique :
+2012 : constitution de l’historique électoral nécessaire aux variables N-1 ;
 
-\- commune.
+2017 : période principale d’apprentissage ;
 
+2022 : période de test temporel.
 
+Ce choix permet de comparer des scrutins de même nature et de limiter les biais liés à la comparaison de systèmes électoraux différents.
 
-Périmètre analytique stable :
+5. Indicateurs et sources retenus
 
-\- 533 communes.
+Les données exploitées sont issues de sources publiques officielles ou institutionnelles.
 
+5.1 Résultats électoraux
 
+Sources publiques électorales.
 
-Les codes INSEE 33008 et 33409 ont été exclus du périmètre analytique
+Données principales :
 
-afin d'éviter les incohérences liées aux évolutions administratives.
+résultats par candidat ;
 
+suffrages exprimés ;
 
+scores électoraux ;
 
-\## 4. Périmètre électoral
+candidat arrivé en tête ;
 
+famille politique harmonisée.
 
+5.2 Démographie
 
-Scrutin étudié :
+Source : INSEE.
 
-\- élection présidentielle ;
+Indicateurs :
 
-\- premier tour.
+population ;
 
+part des 15-29 ans ;
 
+part des 60 ans et plus.
 
-Élections utilisées :
+5.3 Emploi
 
-\- 2012 : historique électoral pour les variables précédentes ;
+Source : INSEE.
 
-\- 2017 : jeu d'apprentissage principal ;
+Indicateurs :
 
-\- 2022 : jeu de test temporel.
+taux de chômage ;
 
+taux d’emploi.
 
+5.4 Revenus et pauvreté
 
-La cible principale est :
+Source : INSEE FiLoSoFi.
 
+Indicateurs :
 
+niveau de vie médian ;
 
-`target\_famille\_gagnante`
+taux de pauvreté, lorsque la donnée est diffusée.
 
+5.5 Activité économique
 
+Source : données publiques d’entreprises / établissements (SIDE / Sirene selon les jeux utilisés).
 
-Elle représente la famille politique du candidat arrivé en tête
+Indicateurs :
 
-dans chaque commune.
+nombre d’établissements ;
 
+établissements pour 1 000 habitants.
 
+5.6 Vie associative
 
-Familles harmonisées :
+Source : Répertoire National des Associations (RNA).
 
+Indicateurs :
 
+créations d’associations sur une fenêtre de cinq ans ;
 
-\- GAUCHE\_ECOLOGISTE
+créations d’associations pour 1 000 habitants.
 
-\- CENTRE
+5.7 Sécurité
 
-\- DROITE
+Source : SSMSI.
 
-\- EXTREME\_DROITE
+Indicateurs analysés selon disponibilité :
 
-\- AUTRES
+dégradations ;
 
+vols sans violence ;
 
+cambriolages.
 
-Les ex æquo entre familles différentes sont considérés comme
+Les variables insuffisamment diffusées ou trop incomplètes ne sont pas forcées dans le modèle principal.
 
-des cibles ambiguës et exclus de l'évaluation supervisée.
+6. Définition de la cible électorale
 
+La variable cible principale est :
 
+target_famille_gagnante
 
-\## 5. Sources de données
+Elle correspond à la famille politique du candidat réellement arrivé en tête dans une commune.
 
+Les candidats sont harmonisés dans les familles suivantes :
 
+GAUCHE_ECOLOGISTE
 
-\### Résultats électoraux
+CENTRE
 
-Source :
+DROITE
 
-\- données publiques électorales.
+EXTREME_DROITE
 
+AUTRES
 
+L’harmonisation politique est conservée séparément des libellés et nuances des sources afin de préserver la traçabilité.
 
-\### Démographie
+7. Règles d’harmonisation principales
 
-Source :
+7.1 Harmonisation géographique
 
-\- INSEE.
+Les résultats électoraux et indicateurs socio-économiques sont harmonisés sur un référentiel communal stable.
 
+Les fusions et changements de codes INSEE sont traités avant les comparaisons temporelles.
 
+7.2 Gestion des ex æquo
 
-Variables principales :
+Lorsqu’un ex æquo concerne plusieurs candidats appartenant à des familles politiques différentes, aucun gagnant arbitraire n’est créé.
 
-\- population ;
+La cible est alors considérée comme ambiguë et exclue de l’évaluation supervisée.
 
-\- part des 15-29 ans ;
+7.3 Valeurs manquantes et secret statistique
 
-\- part des 60 ans et plus.
+Une donnée non publiée, secrète ou absente n’est jamais remplacée arbitrairement par zéro.
 
+Les valeurs non disponibles restent manquantes et leur traitement dépend de l’usage analytique ou ML.
 
+8. Alignement temporel
 
-\### Emploi
+Afin de limiter les fuites de données, les variables explicatives socio-économiques doivent être antérieures au scrutin qu’elles servent à expliquer ou prédire.
 
-\- taux de chômage ;
+Alignement retenu :
 
-\- taux d'emploi.
+indicateurs 2016 → élection 2017 ;
 
+indicateurs 2021 → élection 2022.
 
+Aucune information postérieure à une élection n’est utilisée pour entraîner un modèle visant cette même élection.
 
-\### Revenus / pauvreté
+9. Architecture cible
 
-Source :
-
-\- INSEE FiLoSoFi.
-
-
-
-Variables :
-
-\- niveau de vie médian ;
-
-\- taux de pauvreté.
-
-
-
-\### Activité économique
-
-\- nombre d'établissements ;
-
-\- établissements pour 1000 habitants.
-
-
-
-\### Vie associative
-
-Source :
-
-\- Répertoire National des Associations.
-
-
-
-Variable :
-
-\- créations d'associations sur 5 ans pour 1000 habitants.
-
-
-
-\### Sécurité
-
-Source :
-
-\- SSMSI.
-
-
-
-Variables conservées pour l'analyse exploratoire :
-
-\- dégradations ;
-
-\- vols sans violence ;
-
-\- cambriolages.
-
-
-
-Les variables de sécurité ne sont pas utilisées dans le modèle structurel
-
-principal en raison d'une couverture insuffisante.
-
-
-
-\## 6. Alignement temporel
-
-
-
-Afin de limiter la fuite de données, les indicateurs utilisés pour une
-
-élection sont antérieurs au scrutin :
-
-
-
-\- indicateurs 2016 → élection 2017 ;
-
-\- indicateurs 2021 → élection 2022.
-
-
-
-\## 7. Modèles étudiés
-
-
-
-\### Modèle A - Structurel
-
-
-
-Variables :
-
-\- log\_population ;
-
-\- part\_15\_29\_ans ;
-
-\- part\_60\_plus ;
-
-\- taux\_chomage ;
-
-\- niveau\_vie\_median ;
-
-\- etablissements\_pour\_1000\_habitants ;
-
-\- creations\_associations\_5ans\_pour\_1000\_habitants.
-
-
-
-`taux\_emploi` est exclu du modèle final car fortement corrélé au
-
-`taux\_chomage` (corrélation ≈ -0,803).
-
-
-
-\### Modèle H - Historique électoral
-
-
-
-Variables issues du scrutin précédent :
-
-\- score gagnant précédent ;
-
-\- score Gauche-Écologiste ;
-
-\- score Centre ;
-
-\- score Droite ;
-
-\- score Extrême droite.
-
-
-
-\### Modèle B - Enrichi
-
-
-
-Combinaison :
-
-\- variables structurelles ;
-
-\- variables électorales historiques.
-
-
-
-\## 8. Stratégie d'évaluation
-
-
-
-Split temporel :
-
-
-
-\- apprentissage : 2017 ;
-
-\- test : 2022.
-
-
-
-Échantillon final comparable :
-
-\- 513 communes.
-
-
-
-Métriques :
-
-\- Accuracy ;
-
-\- Balanced Accuracy ;
-
-\- Macro-F1 ;
-
-\- Weighted-F1.
-
-
-
-Baseline métier :
-
-\- persistance électorale.
-
-
-
-\## 9. Résultats principaux
-
-
-
-\### Baseline de persistance
-
-
-
-2022 :
-
-\- Accuracy : 74,7 % ;
-
-\- Balanced Accuracy : 73,5 % ;
-
-\- Macro-F1 : 67,1 %.
-
-
-
-\### Meilleur modèle supervisé
-
-
-
-Régression logistique sur historique électoral :
-
-
-
-\- Accuracy : 81,7 % ;
-
-\- Balanced Accuracy : 56,8 % ;
-
-\- Macro-F1 : 57,5 %.
-
-
-
-La baseline de persistance reste supérieure au modèle supervisé
-
-en Macro-F1.
-
-
-
-\## 10. Analyse exploratoire principale
-
-
-
-L'indicateur socio-économique présentant l'association la plus forte
-
-avec les scores politiques est le niveau de vie médian.
-
-
-
-Corrélation de Spearman :
-
-
-
-\### Centre
-
-\- 2017 : +0,518 ;
-
-\- 2022 : +0,519.
-
-
-
-\### Extrême droite
-
-\- 2017 : -0,455 ;
-
-\- 2022 : -0,461.
-
-
-
-Ces corrélations sont observées au niveau communal et ne permettent
-
-pas de conclure à une relation causale ou à un comportement individuel.
-
-
-
-\## 11. Scénarios prospectifs
-
-
-
-Trois horizons sont produits :
-
-
-
-\- N+1 ;
-
-\- N+2 ;
-
-\- N+3.
-
-
-
-Répartition des communes prédites Extrême droite :
-
-
-
-\- N+1 : 81,1 % ;
-
-\- N+2 : 78,6 % ;
-
-\- N+3 : 75,4 %.
-
-
-
-Répartition Centre :
-
-
-
-\- N+1 : 18,0 % ;
-
-\- N+2 : 20,3 % ;
-
-\- N+3 : 22,9 %.
-
-
-
-30 communes changent de famille prédite entre N+1 et N+3.
-
-
-
-Ces résultats sont présentés comme des scénarios et non comme
-
-des certitudes électorales.
-
-
-
-\## 12. Architecture technique
-
-
-
-Flux :
-
-
+Le flux cible du POC est le suivant :
 
 Sources publiques
+        ↓
+Données RAW
+        ↓
+ETL Python / Pandas
+        ↓
+Contrôles qualité et harmonisation
+        ↓
+Données nettoyées / processed
+        ↓
+PostgreSQL / DWH
+        ↓
+Marts décisionnels
+        ↓
+Power BI
 
-→ RAW
+En parallèle :
+Données préparées → Machine Learning → Modèles → Scénarios N+1 / N+2 / N+3
 
-→ transformations Python / Pandas
+Principales technologies :
 
-→ dataset analytique
+Python ;
 
-→ PostgreSQL DWH
+Pandas ;
 
-→ marts
+scikit-learn ;
 
-→ Power BI / Machine Learning.
+PostgreSQL ;
 
+Docker ;
 
+Power BI ;
 
-DWH PostgreSQL :
+formats CSV et Parquet.
 
+10. Critères de réussite du POC
 
+Le POC est considéré comme abouti si :
 
-Dimensions :
+les sources utilisées sont identifiées et traçables ;
 
-\- dim\_commune ;
+le périmètre géographique est stable et justifié ;
 
-\- dim\_temps ;
+les données sont nettoyées et harmonisées ;
 
-\- dim\_indicateur ;
+les traitements sont reproductibles ;
 
-\- dim\_famille\_politique.
+une base de données structurée et un entrepôt décisionnel sont opérationnels ;
 
+l’analyse exploratoire inclut des cartes, distributions et analyses de corrélation ;
 
+plusieurs modèles supervisés sont testés et comparés ;
 
-Faits :
+au moins une baseline métier est utilisée ;
 
-\- fact\_indicateur ;
+l’évaluation repose sur des métriques adaptées au déséquilibre des classes ;
 
-\- fact\_election ;
+des scénarios à N+1, N+2 et N+3 sont produits ;
 
-\- fact\_scenario.
+les résultats sont restitués dans Power BI ;
 
+les limites, hypothèses et risques d’interprétation sont documentés.
 
+11. Hors périmètre et limites de cadrage
 
-\## 13. Restitution
+Le POC ne vise pas :
 
+à prédire avec certitude le résultat d’une future élection ;
 
+à profiler ou prédire le comportement d’un électeur individuel ;
 
-Power BI comporte quatre pages :
+à établir des relations causales entre caractéristiques socio-économiques et vote ;
 
+à produire une solution industrielle nationale directement exploitable sans phase supplémentaire de validation ;
 
+à intégrer l’ensemble des facteurs politiques, médiatiques, conjoncturels ou liés aux candidats.
 
-1\. Vue exécutive ;
-
-2\. Analyse socio-économique ;
-
-3\. Analyse électorale 2017-2022 ;
-
-4\. Scénarios et performance ML.
-
-
-
-\## 14. Contraintes et limites
-
-
-
-\- faible nombre de cycles électoraux disponibles ;
-
-\- évolutions importantes du paysage politique ;
-
-\- classes déséquilibrées ;
-
-\- données de sécurité incomplètes ;
-
-\- taux de pauvreté très peu diffusé dans les petites communes ;
-
-\- évolutions administratives des communes ;
-
-\- risque de biais écologique ;
-
-\- corrélation ne signifie pas causalité ;
-
-\- scénarios dépendants des hypothèses de projection des indicateurs.
-
-
-
-\## 15. Critères de réussite du POC
-
-
-
-Le POC est considéré comme fonctionnel si :
-
-
-
-\- le pipeline est reproductible ;
-
-\- les données sont tracées et contrôlées ;
-
-\- le DWH est opérationnel ;
-
-\- les visualisations répondent aux besoins métier ;
-
-\- plusieurs modèles sont comparés à une baseline ;
-
-\- les performances sont mesurables ;
-
-\- les scénarios N+1, N+2 et N+3 sont produits ;
-
-\- les limites sont documentées.
-
+Les résultats doivent être interprétés comme des analyses territoriales et scénarios de sensibilité, et non comme des certitudes électorales.
